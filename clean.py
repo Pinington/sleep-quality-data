@@ -4,6 +4,20 @@ import pandas as pd
 if __name__ == "__main__":
     df = pd.read_csv("data/health_lifestyle.csv")
 
+    # Merge normal and normal weight into one BMI category
+    df["BMI Category"] = df["BMI Category"].replace({
+        "Normal Weight": "Normal"
+    })
+
+    # Separate Systolic and Disastolic blood pressure into two features
+    df[["Systolic BP", "Diastolic BP"]] = (
+        df["Blood Pressure"]
+        .str.split("/", expand=True)
+        .astype(int)
+    )
+
+    df = df.drop(columns=["Blood Pressure"])
+
     X, y = df.drop(columns=["Sleep Duration", "Person ID"]), df["Sleep Duration"]
 
     X_train, X_test, y_train, y_test = train_test_split(
